@@ -1,5 +1,6 @@
 package org.nathanaelle.lostme
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -15,7 +16,12 @@ import org.nathanaelle.lostme.BuildConfig
 import android.text.TextWatcher
 import android.util.Log
 import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 const val BASE_URL = "https://lostme.nathanaelle.org/"
 
@@ -58,14 +64,12 @@ class MainActivity : ComponentActivity() {
             .build()
 
         val request = Request.Builder()
-            .url("https://lostme.nathanaelle.org/api/v0/get_users.php")
+            .url("${BASE_URL}api/v0/get_users.php")
             .build()
 
         client.newCall(request).enqueue(object : Callback {
             override fun onResponse(call: Call, response: Response) {
                 val resBody = response.body?.string().orEmpty().trim()
-                Log.d("LostMe", "Longueur : ${resBody.length}")
-                Log.d("LostMe", "Chars : ${resBody.map { it.code }}")
                 runOnUiThread {
                     if (response.isSuccessful) {
                         try {
@@ -75,17 +79,38 @@ class MainActivity : ComponentActivity() {
                             }
                             adapter.notifyDataSetChanged()
                         } catch (e: Exception) {
-                            messageText.text = "Erreur JBSON : ${e.message} ${resBody}"
+                            Toast.makeText(
+                                this@MainActivity,
+                                getString(
+                                    R.string.error,
+                                    e.message
+                                ),
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     } else {
-                        messageText.text = "Erreur ${response.code}"
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(
+                                R.string.error,
+                                response.code.toString()
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             }
 
             override fun onFailure(call: Call, e: IOException) {
                 runOnUiThread {
-                    messageText.text = "Réseau : ${e.message}"
+                    Toast.makeText(
+                        this@MainActivity,
+                        getString(
+                            R.string.error,
+                            e.message
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         })
@@ -100,38 +125,74 @@ class MainActivity : ComponentActivity() {
         })
 
         button.setOnClickListener {
-            messageText.text = "Bouton cliqué — valeur : ${nameText.text.toString()}"
-        }
-    }
+            button.isEnabled = false
+            button.setBackgroundColor(ContextCompat.getColor(this, R.color.backgroundColorSecondary))
 
-    /*
+            val name = nameText.text.toString()
+            val looser = looserSpinner.selectedItem as? String
+            val url = "${BASE_URL}api/v0/send_message.php"
+                .toHttpUrl()
+                .newBuilder()
+                .build()
 
-    private fun getUserList() {
-        val request = Request.Builder()
-            .url("${BASE_URL}get_users.php")
-            .get()
-            .build()
+            val json = JSONObject()
+                .put("name", if (name != "") {name} else {"Quelqu'un"})
+                .put("looser", if (looser == "Tous le monde") {""} else {looser})
 
-        client.newCall(request).enqueue(object : Callback {
-            override fun onResponse(call: Call, response: Response) {
-                val body = response.body?.string().orEmpty()
-                runOnUiThread {
-                    try {
-                        val names = JSONArray(body)
-                        val list = (0 until names.length()).map { names.getString(it) }
-                        messageText.text = list.joinToString(", ")
-                    } catch (e: Exception) {
-                        messageText.text = "Erreur : ${e.message}"
+            val body = json.toString().toRequestBody(
+                "application/json; charset=utf-8".toMediaType()
+            )
+
+            val request = Request.Builder()
+                .url(url)
+                .post(body)
+                .build()
+
+            client.newCall(request).enqueue(object : Callback {
+                override fun onResponse(call: Call, response: Response) {
+                    val resBody = response.body?.string().orEmpty().trim()
+                    runOnUiThread {
+                        if (response.isSuccessful) {
+                                AlertDialog.Builder(this@MainActivity)
+                                    .setTitle(getString(R.string.succes))
+                                    .setMessage(getString(R.string.message_send))
+                                    .setPositiveButton("OK", null)
+                                    .show()
+
+                                button.isEnabled = false
+                                button.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.backgroundColor))
+                        } else {
+                            Toast.makeText(
+                                this@MainActivity,
+                                getString(
+                                    R.string.error,
+                                    response.code.toString()
+                                ),
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                            button.isEnabled = false
+                            button.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.backgroundColor))
+                        }
                     }
                 }
-            }
 
-            override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread {
-                    messageText.text = "Réseau : ${e.message}"
+                override fun onFailure(call: Call, e: IOException) {
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(
+                                R.string.error,
+                                e.message
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        button.isEnabled = false
+                        button.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.backgroundColor))
+                    }
                 }
-            }
-        })
+            })
+        }
     }
-    */
 }

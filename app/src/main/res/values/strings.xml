@@ -5,4 +5,7 @@
     <string name="submit">Envoyer</string>
     <string name="discord_logo">Logo de discord</string>
     <string name="lost">%1$s a décidé de te faire perdre :(</string>
+    <string name="error">Érreur : %1$s</string>
+    <string name="succes">Succès</string>
+    <string name="message_send">Ton message à été envoyé !</string>
 </resources>
