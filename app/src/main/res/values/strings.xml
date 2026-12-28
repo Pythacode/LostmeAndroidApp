@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">LostMe</string>
+    <string name="name">Nom (Facultatif) :</string>
+    <string name="looser">Qui veux tu faire perdre :</string>
+    <string name="submit">Envoyer</string>
+    <string name="discord_logo">Logo de discord</string>
+    <string name="lost">%1$s a décidé de te faire perdre :(</string>
+</resources>
