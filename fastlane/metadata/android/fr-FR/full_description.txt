@@ -1,0 +1,7 @@
+# Une app pour LostMe
+# /!\ C'est une bêta, il peut y avoirs des bugs
+
+## Fonctionalité que j'aimerais ajouter :
+
+- Un widget pour faire perdre directement depuis l'écran d'acceuil
+- L'interface compte utilisateur
