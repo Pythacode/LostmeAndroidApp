@@ -47,7 +47,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/input_border"
-        android:popupBackground="@color/backgroundColorSecondary"
+        android:popupTheme="@style/SpinnerPopup"
         android:minHeight="48dp" />
 
     <Button

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.LostMe" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">@font/poetsen_one_regular</item>
         <item name="android:textColorPrimary">@color/white</item>
+    </style>
+    <style name="SpinnerPopup" parent="Theme.LostMe">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:background">@color/backgroundColorSecondary</item>
     </style>
 </resources>
